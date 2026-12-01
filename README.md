@@ -1,15 +1,17 @@
 <!-- studio:settings user=Xakuraii theme=radical hl=2 border=show follow=on light=vue -->
 
 <!-- studio:header -->
-<h1 align="center">Welcome to Xakuraii!</h1>
-
-<p align="center">Xaku Projects uses AI to turn ideas into useful open-source applications that simplify life and boost productivity.</p>
+<h1 align="center">Xakuraii</h1>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Xakuraii/Xakuraii/main/profile-assets/typing-dark.svg?lines=XakuProjects;Open%20Source&font=VT323&size=22&width=470&center=true" />
-    <img src="https://raw.githubusercontent.com/Xakuraii/Xakuraii/main/profile-assets/typing-light.svg?lines=XakuProjects;Open%20Source&font=VT323&size=22&width=470&center=true" alt="XakuProjects. Open Source" />
+    <img src="https://raw.githubusercontent.com/Xakuraii/Xakuraii/main/profile-assets/typing-light.svg?lines=XakuProjects;Open%20Source&font=VT323&size=22&width=470&center=true" alt="XakuProjects · Open Source" />
   </picture>
+</p>
+
+<p align="center">
+  <sub>AI-powered open-source apps that simplify life and boost productivity.</sub>
 </p>
 
 <!-- studio:langs -->
@@ -20,37 +22,72 @@
   </picture>
 </p>
 
-
-
 <!-- studio:projects -->
-<h2 align="center">Xaku Projects</h2>
+<h3 align="center">Xaku Projects</h3>
 
-<p align="center">
-  <a href="https://github.com/Xakuraii/XakuMedia">
-    <img src="profile-assets/XakuMedia.svg" width="90" alt="XakuMedia" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/Xakuraii/XakuVector">
-    <img src="profile-assets/XakuVector.svg" width="90" alt="XakuVector" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/Xakuraii/XakuFinance">
-    <img src="profile-assets/XakuFinance.svg" width="90" alt="XakuFinance" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/Xakuraii/XakuGraph">
-    <img src="profile-assets/XakuGraph.svg" width="90" alt="XakuGraph" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/Xakuraii/XakuStudio">
-    <img src="profile-assets/XakuStudio.svg" width="90" alt="XakuStudio" />
-  </a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Xakuraii/XakuMedia"><img src="https://img.shields.io/badge/XakuMedia-DB3644?style=flat-square&logoColor=white" /></a>
-  <a href="https://github.com/Xakuraii/XakuVector"><img src="https://img.shields.io/badge/XakuVector-808080?style=flat-square&logoColor=white" /></a>
-  <a href="https://github.com/Xakuraii/XakuFinance"><img src="https://img.shields.io/badge/XakuFinance-F0B90B?style=flat-square&logoColor=black" /></a>
-  <a href="https://github.com/Xakuraii/XakuGraph"><img src="https://img.shields.io/badge/XakuGraph-16A36A?style=flat-square&logoColor=white" /></a>
-  <a href="https://github.com/Xakuraii/XakuStudio"><img src="https://img.shields.io/badge/XakuStudio-3498DB?style=flat-square&logoColor=white" /></a>
-</p>
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="112">
+        <a href="https://github.com/Xakuraii/XakuMedia">
+          <img src="logos/XakuMedia.svg" width="64" alt="XakuMedia" />
+        </a>
+        <br />
+        <a href="https://github.com/Xakuraii/XakuMedia">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="logos/labels/XakuMedia-dark.svg" />
+            <img src="logos/labels/XakuMedia-light.svg" width="104" alt="XakuMedia" />
+          </picture>
+        </a>
+      </td>
+      <td align="center" width="112">
+        <a href="https://github.com/Xakuraii/XakuVector">
+          <img src="logos/XakuVector.svg" width="64" alt="XakuVector" />
+        </a>
+        <br />
+        <a href="https://github.com/Xakuraii/XakuVector">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="logos/labels/XakuVector-dark.svg" />
+            <img src="logos/labels/XakuVector-light.svg" width="104" alt="XakuVector" />
+          </picture>
+        </a>
+      </td>
+      <td align="center" width="112">
+        <a href="https://github.com/Xakuraii/XakuFinance">
+          <img src="logos/XakuFinance.svg" width="64" alt="XakuFinance" />
+        </a>
+        <br />
+        <a href="https://github.com/Xakuraii/XakuFinance">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="logos/labels/XakuFinance-dark.svg" />
+            <img src="logos/labels/XakuFinance-light.svg" width="104" alt="XakuFinance" />
+          </picture>
+        </a>
+      </td>
+      <td align="center" width="112">
+        <a href="https://github.com/Xakuraii/XakuGraph">
+          <img src="logos/XakuGraph.svg" width="64" alt="XakuGraph" />
+        </a>
+        <br />
+        <a href="https://github.com/Xakuraii/XakuGraph">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="logos/labels/XakuGraph-dark.svg" />
+            <img src="logos/labels/XakuGraph-light.svg" width="104" alt="XakuGraph" />
+          </picture>
+        </a>
+      </td>
+      <td align="center" width="112">
+        <a href="https://github.com/Xakuraii/XakuStudio">
+          <img src="logos/XakuStudio.svg" width="64" alt="XakuStudio" />
+        </a>
+        <br />
+        <a href="https://github.com/Xakuraii/XakuStudio">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="logos/labels/XakuStudio-dark.svg" />
+            <img src="logos/labels/XakuStudio-light.svg" width="104" alt="XakuStudio" />
+          </picture>
+        </a>
+      </td>
+    </tr>
+  </table>
+</div>

@@ -28,7 +28,7 @@ jobs:
                 }
                 function frame(w, h, p, title, body, label) {
                   return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label || title) + '"><title>' + esc(label || title) + '</title>' +
-                    '<rect x="0.5" y="0.5" width="' + (w - 1) + '" height="' + (h - 1) + '" rx="8" fill="' + p.bg + '" stroke="' + p.border + '"/>' +
+                    '<rect x="0.5" y="0.5" width="' + (w - 1) + '" height="' + (h - 1) + '" rx="12" fill="' + p.bg + '" stroke="' + p.border + '"/>' +
                     '<g font-family="' + FONT + '">' + (title ? '<text x="24" y="38" font-size="17" font-weight="600" fill="' + p.accent + '">' + esc(title) + '</text>' : '') + body + '</g></svg>'
                 }
                 // Small line icons (24 px grid, stroked) for the stats rows and trophies.
@@ -75,10 +75,88 @@ jobs:
                   const ls = (d.langs || []).slice(0, Math.max(1, Math.min(20, o.count || 6)))
                   const total = ls.reduce((n, l) => n + l.size, 0) || 1
                   const pct = (l) => (l.size / total * 100).toFixed(1) + '%'
-                  const col = (l) => l.color || p.muted
+                  const col = (l) => { const c = l.color || p.muted; if (!p.dark || !/^#[0-9a-fA-F]{6}$/.test(c)) return c; const h = c.slice(1), lum = [0, 2, 4].reduce((a, i, k) => a + parseInt(h.slice(i, i + 2), 16) * [0.2126, 0.7152, 0.0722][k], 0) / 255; return lum < 0.18 ? mix(h, 'ffffff', 0.45) : c }
                   const layout = o.layout || 'compact'
                   const title = 'Most used languages'
-                  if (layout === 'donut' || layout === 'pie' || layout === 'donut-vertical') {
+                  if (layout === 'donut') {
+                    const all = (d.langs || []).filter((l) => l.size > 0)
+                    const top = all.slice(0, Math.min(10, Math.max(1, o.count || 10)))
+                    const domTotal = top.reduce((n, l) => n + l.size, 0) || 1
+                    const pctVal = (l) => (l.size / domTotal * 100).toFixed(1) + '%'
+                    const W = 640, perCol = 5, rowStep = 38, ly = 78
+                    const rowsUsed = Math.min(perCol, Math.max(1, top.length))
+                    const ry = Math.max(252, ly + (rowsUsed - 1) * rowStep + 30)
+                    const H = ry + 24
+                    const cx = 320, cy = Math.round((50 + ry) / 2)
+                    const lead = top[0], leadCol = lead ? col(lead) : p.point
+                    const defs = '<defs>' +
+                      '<clipPath id="rb"><rect x="24" y="' + ry + '" width="' + (W - 48) + '" height="5" rx="2.5"/></clipPath>' +
+                      '<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity="' + (p.dark ? '0.45' : '0.65') + '"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+                      '<radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="' + leadCol + '" stop-opacity="' + (p.dark ? '0.26' : '0.16') + '"/><stop offset="70%" stop-color="' + leadCol + '" stop-opacity="0.04"/><stop offset="100%" stop-color="' + leadCol + '" stop-opacity="0"/></radialGradient>' +
+                      '</defs>'
+                    // Bottom segmented ribbon with continuous shimmer sweep
+                    const rw = W - 48
+                    const rawSegs = top.map((l) => Math.max(3, l.size / domTotal * rw))
+                    const segScale = rw / (rawSegs.reduce((a, b) => a + b, 0) || 1)
+                    let rxPos = 24
+                    const ribSegs = top.map((l, i) => {
+                      const sw = i === top.length - 1 ? Math.max(2, 24 + rw - rxPos) : r1(rawSegs[i] * segScale)
+                      const s = '<rect x="' + r1(rxPos) + '" y="' + ry + '" width="' + r1(sw) + '" height="5" fill="' + col(l) + '"/>'
+                      rxPos += sw
+                      return s
+                    }).join('')
+                    const ribbon = '<g clip-path="url(#rb)"><rect x="24" y="' + ry + '" width="' + rw + '" height="5" fill="' + p.track + '"/>' + ribSegs +
+                      '<rect x="-140" y="' + ry + '" width="140" height="5" fill="url(#sh)"><animate attributeName="x" from="-140" to="' + (W + 40) + '" dur="4.2s" repeatCount="indefinite"/></rect></g>'
+                    // Center concentric orbital rings + 10-language radial halo
+                    const ringRadii = [60, 49, 38], ringThick = 7.5
+                    const rings = top.slice(0, 3).map((l, i) => {
+                      const rad = ringRadii[i], circ = r1(2 * Math.PI * rad)
+                      const len = r1(Math.max(10, l.size / domTotal * circ))
+                      const delay = (0.08 + i * 0.12).toFixed(2) + 's'
+                      return '<circle cx="0" cy="0" r="' + rad + '" fill="none" stroke="' + p.track + '" stroke-width="' + ringThick + '"/>' +
+                        '<circle cx="0" cy="0" r="' + rad + '" fill="none" stroke="' + col(l) + '" stroke-width="' + ringThick + '" stroke-linecap="round" stroke-dasharray="0 ' + circ + '" transform="rotate(-90)">' +
+                        '<animate attributeName="stroke-dasharray" from="0 ' + circ + '" to="' + len + ' ' + circ + '" begin="' + delay + '" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></circle>'
+                    }).join('')
+                    const leftAngles = [212, 196, 180, 164, 148], rightAngles = [-32, -16, 0, 16, 32]
+                    const ticks = top.map((l, i) => {
+                      const ang = i < 5 ? leftAngles[i] : rightAngles[i - 5]
+                      const phase = (i * 0.28).toFixed(2) + 's'
+                      return '<g transform="rotate(' + ang + ')"><rect x="75" y="-1.8" width="6" height="3.6" rx="1.8" fill="' + col(l) + '" opacity="0.5">' +
+                        '<animate attributeName="width" values="6;11;6" begin="' + phase + '" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" keyTimes="0;0.5;1"/>' +
+                        '<animate attributeName="opacity" values="0.45;1;0.45" begin="' + phase + '" dur="3.2s" repeatCount="indefinite"/></rect></g>'
+                    }).join('')
+                    const orbit = '<circle cx="0" cy="0" r="69" fill="none" stroke="' + p.faint + '" stroke-width="1" stroke-dasharray="1.5 6.5">' +
+                      '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/></circle>' +
+                      '<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="11s" repeatCount="indefinite"/>' +
+                      '<circle cx="0" cy="-69" r="3" fill="' + leadCol + '"/><circle cx="0" cy="-69" r="6" fill="' + leadCol + '" opacity="0.22"/></g>'
+                    const glow = '<circle cx="' + cx + '" cy="' + cy + '" r="78" fill="url(#cg)"><animate attributeName="opacity" values="0.55;1;0.55" dur="4.4s" repeatCount="indefinite"/></circle>'
+                    const centerText = lead ? '<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.18s" dur="0.55s" fill="freeze"/>' +
+                      '<text x="' + cx + '" y="' + (cy + 2) + '" font-size="16.5" font-weight="700" text-anchor="middle" fill="' + p.fg + '">' + pctVal(lead) + '</text>' +
+                      '<text x="' + cx + '" y="' + (cy + 16) + '" font-size="10.5" font-weight="500" text-anchor="middle" fill="' + p.muted + '">' + esc(lead.name) + '</text></g>' : ''
+                    const center = glow + '<g transform="translate(' + cx + ' ' + cy + ')">' + orbit + ticks + rings + '</g>' + centerText
+                    // Left 5 (#1-#5) and Right 5 (#6-#10) columns
+                    const bw = 168
+                    const list = top.map((l, i) => {
+                      const isRight = i >= perCol, rowIdx = i % perCol
+                      const x = isRight ? W - 24 - bw : 24, y = ly + rowIdx * rowStep
+                      const fw = r1(Math.max(4, l.size / domTotal * bw))
+                      const delay = (0.1 + rowIdx * 0.07 + (isRight ? 0.15 : 0)).toFixed(2) + 's'
+                      return '<circle cx="' + (x + 4) + '" cy="' + (y - 4) + '" r="4" fill="' + col(l) + '"/>' +
+                        '<text x="' + (x + 14) + '" y="' + y + '" font-size="12" font-weight="500" fill="' + p.fg + '">' + esc(l.name) + '</text>' +
+                        '<text x="' + (x + bw) + '" y="' + y + '" font-size="11.5" font-weight="600" text-anchor="end" fill="' + p.muted + '">' + pctVal(l) + '</text>' +
+                        '<rect x="' + x + '" y="' + (y + 7) + '" width="' + bw + '" height="5" rx="2.5" fill="' + p.track + '"/>' +
+                        '<rect x="' + x + '" y="' + (y + 7) + '" width="0" height="5" rx="2.5" fill="' + col(l) + '">' +
+                        '<animate attributeName="width" from="0" to="' + fw + '" begin="' + delay + '" dur="0.75s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></rect>'
+                    }).join('')
+                    const badgeText = top.length + ' languages'
+                    const badgeW = badgeText.length * 6.4 + 18
+                    const head = '<text x="24" y="34" font-size="15" font-weight="600" fill="' + p.fg + '">' + title + '</text>' +
+                      '<rect x="' + r1(W - 24 - badgeW) + '" y="19" width="' + r1(badgeW) + '" height="20" rx="10" fill="' + p.track + '"/>' +
+                      '<text x="' + r1(W - 24 - badgeW / 2) + '" y="32.5" font-size="11" font-weight="500" text-anchor="middle" fill="' + p.muted + '">' + esc(badgeText) + '</text>' +
+                      '<line x1="24" y1="50" x2="' + (W - 24) + '" y2="50" stroke="' + p.track + '"/>'
+                    return frame(W, H, p, '', defs + head + center + list + ribbon, title)
+                  }
+                  if (layout === 'pie' || layout === 'donut-vertical') {
                     const vert = layout === 'donut-vertical'
                     const R = 60, r = layout === 'pie' ? 0 : 36
                     const W = vert ? 340 : 400, cx = vert ? W / 2 : 90 + 4, cy = vert ? 140 : 62 + Math.max(R, ls.length * 11)
@@ -376,7 +454,7 @@ jobs:
                 }
                 return { palette, stats, langs, streak, streaks, trophies, activity, repo, contributors, calendar, snake, city, overview, wakatime, level, ROWS }
               })()
-            const CARDS = [{"kind":"langs","opts":{"layout":"donut","count":20},"hideBorder":false,"files":[{"file":"profile-assets/card-langs-light.svg","colors":{"bg":"fffefe","fg":"273849","line":"41b883","point":"41b883"}},{"file":"profile-assets/card-langs-dark.svg","colors":{"bg":"141321","fg":"a9fef7","line":"fe428e","point":"f8d847"}}]}]
+            const CARDS = [{"kind":"langs","opts":{"layout":"donut","count":20},"hideBorder":false,"files":[{"file":"profile-assets/card-langs-light.svg","colors":{"bg":"ffffff","fg":"1f2328","line":"1f2328","point":"0969da"}},{"file":"profile-assets/card-langs-dark.svg","colors":{"bg":"0d1117","fg":"f0f6fc","line":"f0f6fc","point":"58a6ff"}}]}]
             const login = context.repo.owner
             let d = {}
             if (CARDS.some((c) => !['repo', 'gist', 'contributors', 'wakatime'].includes(c.kind))) {
