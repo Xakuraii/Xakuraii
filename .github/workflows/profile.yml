@@ -102,7 +102,7 @@ jobs:
                         return '<clipPath id="bc' + i + '"><rect x="358" y="' + (midY - 3) + '" width="' + fw + '" height="6" rx="3"/></clipPath>'
                       }).join('') +
                       '</defs>'
-                    const cardShell = '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="14" fill="url(#bgGrad)" stroke="' + p.border + '"/>' +
+                    const cardShell = '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="14" fill="url(#bgGrad)" stroke="' + (p.border === 'none' ? 'none' : surfBorder) + '"/>' +
                       '<g clip-path="url(#cardClip)"><rect x="-240" y="0.5" width="240" height="2" fill="url(#topRim)"><animate attributeName="x" from="-240" to="' + W + '" dur="4.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1" keyTimes="0;1"/></rect></g>'
                     // Header with animated code icon & live status pill
                     const codeIcon = '<g transform="translate(33 30)"><g><animateTransform attributeName="transform" type="scale" values="1;1.09;1" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1"/>' +
