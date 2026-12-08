@@ -80,23 +80,96 @@ jobs:
                   const title = 'Most used languages'
                   if (layout === 'donut') {
                     const all = (d.langs || []).filter((l) => l.size > 0)
-                    const top = all.slice(0, Math.min(10, Math.max(1, o.count || 10)))
+                    const top = all.slice(0, Math.min(5, Math.max(1, o.count || 5)))
                     const domTotal = top.reduce((n, l) => n + l.size, 0) || 1
                     const pctVal = (l) => (l.size / domTotal * 100).toFixed(1) + '%'
-                    const W = 640, perCol = 5, rowStep = 38, ly = 78
-                    const rowsUsed = Math.min(perCol, Math.max(1, top.length))
-                    const ry = Math.max(252, ly + (rowsUsed - 1) * rowStep + 30)
+                    const W = 620, rowH = 28, rowGap = 6, rowStep = rowH + rowGap, ly = 65
+                    const ry = Math.max(244, ly + (top.length - 1) * rowStep + rowH + 15)
                     const H = ry + 24
-                    const cx = 320, cy = Math.round((50 + ry) / 2)
-                    const lead = top[0], leadCol = lead ? col(lead) : p.point
+                    const cx = 128, cy = Math.round((50 + ry) / 2)
+                    const lead = top[0], accent = p.point, secAccent = p.dark ? '#fb7185' : '#be123c'
+                    const surfBg = p.dark ? '#17131a' : '#faf6f7', surfBorder = p.dark ? '#2d2228' : '#eadfe2'
                     const defs = '<defs>' +
+                      '<linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + (p.dark ? '#131016' : '#ffffff') + '"/><stop offset="100%" stop-color="' + (p.dark ? '#0b090d' : '#fcf8f9') + '"/></linearGradient>' +
+                      '<linearGradient id="topRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="' + accent + '" stop-opacity="0"/><stop offset="50%" stop-color="' + accent + '" stop-opacity="' + (p.dark ? '0.9' : '0.6') + '"/><stop offset="100%" stop-color="' + accent + '" stop-opacity="0"/></linearGradient>' +
+                      '<clipPath id="cardClip"><rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="14"/></clipPath>' +
                       '<clipPath id="rb"><rect x="24" y="' + ry + '" width="' + (W - 48) + '" height="5" rx="2.5"/></clipPath>' +
-                      '<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity="' + (p.dark ? '0.45' : '0.65') + '"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-                      '<radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="' + leadCol + '" stop-opacity="' + (p.dark ? '0.26' : '0.16') + '"/><stop offset="70%" stop-color="' + leadCol + '" stop-opacity="0.04"/><stop offset="100%" stop-color="' + leadCol + '" stop-opacity="0"/></radialGradient>' +
+                      '<linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity="' + (p.dark ? '0.55' : '0.75') + '"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+                      '<radialGradient id="cg" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="' + accent + '" stop-opacity="' + (p.dark ? '0.30' : '0.16') + '"/><stop offset="65%" stop-color="' + accent + '" stop-opacity="0.06"/><stop offset="100%" stop-color="' + accent + '" stop-opacity="0"/></radialGradient>' +
+                      top.map((l, i) => {
+                        const y = ly + i * rowStep, midY = y + rowH / 2
+                        const fw = r1(Math.max(6, l.size / domTotal * 176))
+                        return '<clipPath id="bc' + i + '"><rect x="358" y="' + (midY - 3) + '" width="' + fw + '" height="6" rx="3"/></clipPath>'
+                      }).join('') +
                       '</defs>'
-                    // Bottom segmented ribbon with continuous shimmer sweep
+                    const cardShell = '<rect x="0.5" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '" rx="14" fill="url(#bgGrad)" stroke="' + p.border + '"/>' +
+                      '<g clip-path="url(#cardClip)"><rect x="-240" y="0.5" width="240" height="2" fill="url(#topRim)"><animate attributeName="x" from="-240" to="' + W + '" dur="4.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1" keyTimes="0;1"/></rect></g>'
+                    // Header with animated code icon & live status pill
+                    const codeIcon = '<g transform="translate(33 30)"><g><animateTransform attributeName="transform" type="scale" values="1;1.09;1" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1"/>' +
+                      '<path d="M-4 -4l-4 4 4 4M4 -4l4 4-4 4M1.5 -5.5l-3 11" fill="none" stroke="' + accent + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g></g>'
+                    const badgeText = 'Top ' + top.length + ' languages'
+                    const badgeW = badgeText.length * 6.2 + 24
+                    const badgeX = r1(W - 24 - badgeW)
+                    const head = codeIcon + '<text x="48" y="34" font-size="15" font-weight="600" fill="' + p.fg + '">' + title + '</text>' +
+                      '<rect x="' + badgeX + '" y="19" width="' + r1(badgeW) + '" height="21" rx="10.5" fill="' + surfBg + '" stroke="' + surfBorder + '"/>' +
+                      '<circle cx="' + r1(badgeX + 11) + '" cy="29.5" r="3" fill="' + accent + '"><animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/></circle>' +
+                      '<circle cx="' + r1(badgeX + 11) + '" cy="29.5" r="3" fill="none" stroke="' + accent + '" stroke-width="1"><animate attributeName="r" values="3;7" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="2.2s" repeatCount="indefinite"/></circle>' +
+                      '<text x="' + r1(badgeX + 19) + '" y="33" font-size="11" font-weight="500" fill="' + p.muted + '">' + esc(badgeText) + '</text>' +
+                      '<line x1="24" y1="50" x2="' + (W - 24) + '" y2="50" stroke="' + p.track + '"/>'
+                    // Left 5 kinetic concentric activity rings + radar ping + dual counter-orbiting beacons
+                    const ringRadii = [74, 64, 54, 44, 34], ringThick = 6
+                    const rings = top.map((l, i) => {
+                      const rad = ringRadii[i], circ = r1(2 * Math.PI * rad)
+                      const len = r1(Math.max(8, l.size / domTotal * circ))
+                      const delay = (0.08 + i * 0.09).toFixed(2) + 's'
+                      const motion = i < 3
+                        ? '<animateTransform attributeName="transform" type="rotate" values="0;' + (i % 2 === 0 ? 18 : -18) + ';0" begin="' + (0.9 + i * 0.15).toFixed(2) + 's" dur="' + (5.5 + i * 1.4).toFixed(1) + 's" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1"/>'
+                        : '<animateTransform attributeName="transform" type="rotate" from="0" to="' + (i === 3 ? '360' : '-360') + '" begin="' + (0.9 + i * 0.1).toFixed(2) + 's" dur="' + (i === 3 ? '14s' : '10s') + '" repeatCount="indefinite"/>'
+                      return '<circle cx="0" cy="0" r="' + rad + '" fill="none" stroke="' + p.track + '" stroke-width="' + ringThick + '"/>' +
+                        '<g>' + motion +
+                        '<circle cx="0" cy="0" r="' + rad + '" fill="none" stroke="' + col(l) + '" stroke-width="' + ringThick + '" stroke-linecap="round" stroke-dasharray="0 ' + circ + '" transform="rotate(-90)">' +
+                        '<animate attributeName="stroke-dasharray" from="0 ' + circ + '" to="' + len + ' ' + circ + '" begin="' + delay + '" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></circle></g>'
+                    }).join('')
+                    const radar = '<circle cx="0" cy="0" r="28" fill="none" stroke="' + accent + '" stroke-width="1.2" opacity="0">' +
+                      '<animate attributeName="r" values="28;84" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.16 1 0.3 1" keyTimes="0;1"/>' +
+                      '<animate attributeName="opacity" values="0.42;0" dur="3.6s" repeatCount="indefinite"/></circle>'
+                    const orbit = '<circle cx="0" cy="0" r="83" fill="none" stroke="' + p.faint + '" stroke-width="1" stroke-dasharray="1.5 6.5">' +
+                      '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="28s" repeatCount="indefinite"/></circle>' +
+                      '<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/>' +
+                      '<circle cx="0" cy="-83" r="3" fill="' + accent + '"/><circle cx="0" cy="-83" r="7" fill="' + accent + '" opacity="0.26"/></g>' +
+                      '<g><animateTransform attributeName="transform" type="rotate" from="180" to="-180" dur="13s" repeatCount="indefinite"/>' +
+                      '<circle cx="0" cy="-83" r="2.2" fill="' + secAccent + '"/><circle cx="0" cy="-83" r="5.5" fill="' + secAccent + '" opacity="0.22"/></g>'
+                    const glow = '<circle cx="' + cx + '" cy="' + cy + '" r="84" fill="url(#cg)"><animate attributeName="opacity" values="0.5;1;0.5" dur="3.6s" repeatCount="indefinite"/></circle>'
+                    const centerText = lead ? '<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.18s" dur="0.55s" fill="freeze"/>' +
+                      '<text x="' + cx + '" y="' + (cy + 2) + '" font-size="16" font-weight="700" text-anchor="middle" fill="' + p.fg + '">' + pctVal(lead) + '</text>' +
+                      '<text x="' + cx + '" y="' + (cy + 16) + '" font-size="10" font-weight="500" text-anchor="middle" fill="' + p.muted + '">' + esc(lead.name) + '</text></g>' : ''
+                    const center = glow + '<g transform="translate(' + cx + ' ' + cy + ')">' + radar + orbit + rings + '</g>' + centerText
+                    // Right 5 elevated row cards with cascading dot pulse + bar fill + traveling shimmer wave
+                    const rx = 244, rwCard = W - 24 - rx, bx = 358, bw = 176
+                    const list = top.map((l, i) => {
+                      const y = ly + i * rowStep, midY = y + rowH / 2
+                      const fw = r1(Math.max(6, l.size / domTotal * bw))
+                      const delay = (0.1 + i * 0.08).toFixed(2) + 's'
+                      const waveDelay = (0.95 + i * 0.25).toFixed(2) + 's'
+                      const c = col(l)
+                      const pulse = '<circle cx="' + (rx + 15) + '" cy="' + midY + '" r="4" fill="' + c + '" opacity="0.35">' +
+                        '<animate attributeName="r" values="4;8;4" begin="' + waveDelay + '" dur="2.8s" repeatCount="indefinite"/>' +
+                        '<animate attributeName="opacity" values="0.45;0;0.45" begin="' + waveDelay + '" dur="2.8s" repeatCount="indefinite"/></circle>'
+                      const barShimmer = '<g clip-path="url(#bc' + i + ')"><rect x="' + (bx - 56) + '" y="' + (midY - 3) + '" width="56" height="6" fill="url(#sh)">' +
+                        '<animate attributeName="x" from="' + (bx - 56) + '" to="' + (bx + bw + 20) + '" begin="' + waveDelay + '" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1" keyTimes="0;1"/></rect></g>'
+                      return '<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="' + delay + '" dur="0.45s" fill="freeze"/>' +
+                        '<rect x="' + rx + '" y="' + y + '" width="' + rwCard + '" height="' + rowH + '" rx="8" fill="' + surfBg + '" stroke="' + surfBorder + '"/>' +
+                        pulse + '<circle cx="' + (rx + 15) + '" cy="' + midY + '" r="4" fill="' + c + '"/>' +
+                        '<text x="' + (rx + 27) + '" y="' + (midY + 4) + '" font-size="12" font-weight="600" fill="' + p.fg + '">' + esc(l.name) + '</text>' +
+                        '<rect x="' + bx + '" y="' + (midY - 3) + '" width="' + bw + '" height="6" rx="3" fill="' + p.track + '"/>' +
+                        '<rect x="' + bx + '" y="' + (midY - 3) + '" width="0" height="6" rx="3" fill="' + c + '">' +
+                        '<animate attributeName="width" from="0" to="' + fw + '" begin="' + delay + '" dur="0.75s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></rect>' +
+                        barShimmer +
+                        '<text x="' + (W - 36) + '" y="' + (midY + 4) + '" font-size="12" font-weight="700" text-anchor="end" fill="' + p.muted + '">' + pctVal(l) + '</text></g>'
+                    }).join('')
+                    // Bottom segmented shimmer ribbon
                     const rw = W - 48
-                    const rawSegs = top.map((l) => Math.max(3, l.size / domTotal * rw))
+                    const rawSegs = top.map((l) => Math.max(4, l.size / domTotal * rw))
                     const segScale = rw / (rawSegs.reduce((a, b) => a + b, 0) || 1)
                     let rxPos = 24
                     const ribSegs = top.map((l, i) => {
@@ -106,55 +179,9 @@ jobs:
                       return s
                     }).join('')
                     const ribbon = '<g clip-path="url(#rb)"><rect x="24" y="' + ry + '" width="' + rw + '" height="5" fill="' + p.track + '"/>' + ribSegs +
-                      '<rect x="-140" y="' + ry + '" width="140" height="5" fill="url(#sh)"><animate attributeName="x" from="-140" to="' + (W + 40) + '" dur="4.2s" repeatCount="indefinite"/></rect></g>'
-                    // Center concentric orbital rings + 10-language radial halo
-                    const ringRadii = [60, 49, 38], ringThick = 7.5
-                    const rings = top.slice(0, 3).map((l, i) => {
-                      const rad = ringRadii[i], circ = r1(2 * Math.PI * rad)
-                      const len = r1(Math.max(10, l.size / domTotal * circ))
-                      const delay = (0.08 + i * 0.12).toFixed(2) + 's'
-                      return '<circle cx="0" cy="0" r="' + rad + '" fill="none" stroke="' + p.track + '" stroke-width="' + ringThick + '"/>' +
-                        '<circle cx="0" cy="0" r="' + rad + '" fill="none" stroke="' + col(l) + '" stroke-width="' + ringThick + '" stroke-linecap="round" stroke-dasharray="0 ' + circ + '" transform="rotate(-90)">' +
-                        '<animate attributeName="stroke-dasharray" from="0 ' + circ + '" to="' + len + ' ' + circ + '" begin="' + delay + '" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></circle>'
-                    }).join('')
-                    const leftAngles = [212, 196, 180, 164, 148], rightAngles = [-32, -16, 0, 16, 32]
-                    const ticks = top.map((l, i) => {
-                      const ang = i < 5 ? leftAngles[i] : rightAngles[i - 5]
-                      const phase = (i * 0.28).toFixed(2) + 's'
-                      return '<g transform="rotate(' + ang + ')"><rect x="75" y="-1.8" width="6" height="3.6" rx="1.8" fill="' + col(l) + '" opacity="0.5">' +
-                        '<animate attributeName="width" values="6;11;6" begin="' + phase + '" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1;0.4 0 0.6 1" keyTimes="0;0.5;1"/>' +
-                        '<animate attributeName="opacity" values="0.45;1;0.45" begin="' + phase + '" dur="3.2s" repeatCount="indefinite"/></rect></g>'
-                    }).join('')
-                    const orbit = '<circle cx="0" cy="0" r="69" fill="none" stroke="' + p.faint + '" stroke-width="1" stroke-dasharray="1.5 6.5">' +
-                      '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="36s" repeatCount="indefinite"/></circle>' +
-                      '<g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="11s" repeatCount="indefinite"/>' +
-                      '<circle cx="0" cy="-69" r="3" fill="' + leadCol + '"/><circle cx="0" cy="-69" r="6" fill="' + leadCol + '" opacity="0.22"/></g>'
-                    const glow = '<circle cx="' + cx + '" cy="' + cy + '" r="78" fill="url(#cg)"><animate attributeName="opacity" values="0.55;1;0.55" dur="4.4s" repeatCount="indefinite"/></circle>'
-                    const centerText = lead ? '<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.18s" dur="0.55s" fill="freeze"/>' +
-                      '<text x="' + cx + '" y="' + (cy + 2) + '" font-size="16.5" font-weight="700" text-anchor="middle" fill="' + p.fg + '">' + pctVal(lead) + '</text>' +
-                      '<text x="' + cx + '" y="' + (cy + 16) + '" font-size="10.5" font-weight="500" text-anchor="middle" fill="' + p.muted + '">' + esc(lead.name) + '</text></g>' : ''
-                    const center = glow + '<g transform="translate(' + cx + ' ' + cy + ')">' + orbit + ticks + rings + '</g>' + centerText
-                    // Left 5 (#1-#5) and Right 5 (#6-#10) columns
-                    const bw = 168
-                    const list = top.map((l, i) => {
-                      const isRight = i >= perCol, rowIdx = i % perCol
-                      const x = isRight ? W - 24 - bw : 24, y = ly + rowIdx * rowStep
-                      const fw = r1(Math.max(4, l.size / domTotal * bw))
-                      const delay = (0.1 + rowIdx * 0.07 + (isRight ? 0.15 : 0)).toFixed(2) + 's'
-                      return '<circle cx="' + (x + 4) + '" cy="' + (y - 4) + '" r="4" fill="' + col(l) + '"/>' +
-                        '<text x="' + (x + 14) + '" y="' + y + '" font-size="12" font-weight="500" fill="' + p.fg + '">' + esc(l.name) + '</text>' +
-                        '<text x="' + (x + bw) + '" y="' + y + '" font-size="11.5" font-weight="600" text-anchor="end" fill="' + p.muted + '">' + pctVal(l) + '</text>' +
-                        '<rect x="' + x + '" y="' + (y + 7) + '" width="' + bw + '" height="5" rx="2.5" fill="' + p.track + '"/>' +
-                        '<rect x="' + x + '" y="' + (y + 7) + '" width="0" height="5" rx="2.5" fill="' + col(l) + '">' +
-                        '<animate attributeName="width" from="0" to="' + fw + '" begin="' + delay + '" dur="0.75s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1"/></rect>'
-                    }).join('')
-                    const badgeText = top.length + ' languages'
-                    const badgeW = badgeText.length * 6.4 + 18
-                    const head = '<text x="24" y="34" font-size="15" font-weight="600" fill="' + p.fg + '">' + title + '</text>' +
-                      '<rect x="' + r1(W - 24 - badgeW) + '" y="19" width="' + r1(badgeW) + '" height="20" rx="10" fill="' + p.track + '"/>' +
-                      '<text x="' + r1(W - 24 - badgeW / 2) + '" y="32.5" font-size="11" font-weight="500" text-anchor="middle" fill="' + p.muted + '">' + esc(badgeText) + '</text>' +
-                      '<line x1="24" y1="50" x2="' + (W - 24) + '" y2="50" stroke="' + p.track + '"/>'
-                    return frame(W, H, p, '', defs + head + center + list + ribbon, title)
+                      '<rect x="-140" y="' + ry + '" width="140" height="5" fill="url(#sh)"><animate attributeName="x" from="-140" to="' + (W + 40) + '" dur="3.2s" repeatCount="indefinite"/></rect></g>'
+                    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title>' +
+                      defs + cardShell + '<g font-family="' + FONT + '">' + head + center + list + ribbon + '</g></svg>'
                   }
                   if (layout === 'pie' || layout === 'donut-vertical') {
                     const vert = layout === 'donut-vertical'
@@ -454,7 +481,7 @@ jobs:
                 }
                 return { palette, stats, langs, streak, streaks, trophies, activity, repo, contributors, calendar, snake, city, overview, wakatime, level, ROWS }
               })()
-            const CARDS = [{"kind":"langs","opts":{"layout":"donut","count":20},"hideBorder":false,"files":[{"file":"profile-assets/card-langs-light.svg","colors":{"bg":"ffffff","fg":"1f2328","line":"1f2328","point":"0969da"}},{"file":"profile-assets/card-langs-dark.svg","colors":{"bg":"0d1117","fg":"f0f6fc","line":"f0f6fc","point":"58a6ff"}}]}]
+            const CARDS = [{"kind":"langs","opts":{"layout":"donut","count":5},"hideBorder":false,"files":[{"file":"profile-assets/card-langs-light.svg","colors":{"bg":"ffffff","fg":"1f2328","line":"dc143c","point":"dc143c"}},{"file":"profile-assets/card-langs-dark.svg","colors":{"bg":"0d0b10","fg":"f5f2f4","line":"f43f5e","point":"f43f5e"}}]}]
             const login = context.repo.owner
             let d = {}
             if (CARDS.some((c) => !['repo', 'gist', 'contributors', 'wakatime'].includes(c.kind))) {
